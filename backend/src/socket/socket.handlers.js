@@ -367,6 +367,25 @@ function registerSocketHandlers(io) {
 
         });
 
+        socket.on("call-timeout", ({ receiverId }) => {
+
+            console.log("⏰ Call Timeout");
+
+            const receiverSocket = getSocketId(receiverId);
+
+            if (!receiverSocket) {
+
+                removeCall(receiverId);
+                return;
+
+            }
+
+            io.to(receiverSocket).emit("call-timeout");
+
+            removeCall(receiverId);
+
+        });
+
     });
 
 

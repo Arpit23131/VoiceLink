@@ -41,6 +41,8 @@ export default function Home() {
 
     const handleCallRejected = (data) => {
 
+        clearTimeout(timeoutRef.current);
+
         console.log("❌ Call Rejected");
         console.log(data);
 
@@ -73,6 +75,8 @@ export default function Home() {
     const [callDuration, setCallDuration] = useState(0);
 
     const [callUserName, setCallUserName] = useState("");
+
+    const timeoutRef = useRef(null);
 
     async function handleAcceptCall() {
 
@@ -251,10 +255,37 @@ export default function Home() {
             receiverId
 
         });
+        timeoutRef.current = setTimeout(() => {
+
+            socket.emit("call-timeout", {
+                receiverId
+            });
+
+            closePeerConnection();
+
+            stopLocalStream();
+
+            setIncomingCall(null);
+
+            setIsRinging(false);
+
+            setIsInCall(false);
+
+            setCallUserName("");
+
+            currentCallUser.current = null;
+
+            setCallStatus("No Answer");
+
+            // Any other cleanup you already do when a call ends
+
+        }, 30000);
 
     }
 
     function handleEndCall() {
+
+        clearTimeout(timeoutRef.current);
 
         const socket = getSocket();
 
@@ -450,6 +481,8 @@ export default function Home() {
 
         const handleCallAccepted = async (data) => {
 
+            clearTimeout(timeoutRef.current);
+
                 try {
 
                     console.log("✅ Call Accepted");
@@ -619,6 +652,24 @@ export default function Home() {
 
         };
 
+        const handleCallTimeout = () => {
+
+            clearTimeout(timeoutRef.current);
+
+            console.log("⏰ Call Timed Out");
+
+            setIncomingCall(null);
+
+            setIsRinging(false);
+
+            setCallStatus("");
+
+            setCallUserName("");
+
+            currentCallUser.current = null;
+
+        };
+
         socket.on("user-online", handleOnline);
 
         socket.on("user-offline", handleOffline);
@@ -638,6 +689,8 @@ export default function Home() {
         socket.on("call-ended", handleCallEnded);
 
         socket.on("call-cancelled", handleCallCancelled);
+
+        socket.on("call-timeout", handleCallTimeout);
 
         async function loadUser() {
 
@@ -665,6 +718,8 @@ export default function Home() {
 
         return () => {
 
+            clearTimeout(timeoutRef.current);
+
             socket.off("user-online", handleOnline);
 
             socket.off("user-offline", handleOffline);
@@ -684,6 +739,8 @@ export default function Home() {
             socket.off("call-ended", handleCallEnded);
 
             socket.off("call-cancelled", handleCallCancelled);
+
+            socket.off("call-timeout", handleCallTimeout);
         };
 
     }, []);
@@ -1097,7 +1154,8 @@ export default function Home() {
                 )
             }
             {
-                (isInCall || callStatus === "Calling...") && (
+                (isInCall || callStatus === "Calling..." ||
+                    callStatus === "No Answer") && (
 
                     <div
                         className="
@@ -1153,7 +1211,8 @@ export default function Home() {
                 )
             }
             {
-                (isInCall || callStatus === "Calling...") && (
+                (isInCall || callStatus === "Calling..." ||
+                    callStatus === "No Answer") && (
 
                     <div
                         className="
@@ -1207,6 +1266,8 @@ export default function Home() {
                                 }
 
                                 else {
+
+                                    clearTimeout(timeoutRef.current);
 
                                     const socket = getSocket();
 
