@@ -18,7 +18,8 @@ const {
     createCall,
     getCaller,
     getReceiver,
-    removeCall
+    removeCall,
+    isBusy
 
 } = require("./call.store");
 
@@ -112,6 +113,24 @@ function registerSocketHandlers(io) {
             console.log("Receiver ID:", data.receiverId);
 
             const receiverSocketId = getSocketId(data.receiverId);
+
+            if (isBusy(socket.user.id)) {
+
+                return socket.emit("user-busy", {
+                    message: "You are already in another call."
+                });
+
+            }
+
+            if (isBusy(data.receiverId)) {
+
+                console.log("📞 User Busy");
+
+                return socket.emit("user-busy", {
+                    message: "User is busy"
+                });
+
+            }
 
             console.log("Receiver Socket:", receiverSocketId);
 

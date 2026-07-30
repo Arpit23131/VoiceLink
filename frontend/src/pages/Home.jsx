@@ -670,6 +670,30 @@ export default function Home() {
 
         };
 
+        const handleUserBusy = (data) => {
+
+            clearTimeout(timeoutRef.current);
+
+            alert(data.message);
+
+            closePeerConnection();
+
+            stopLocalStream();
+
+            setIncomingCall(null);
+
+            setIsRinging(false);
+
+            setIsInCall(false);
+
+            setCallStatus("");
+
+            setCallUserName("");
+
+            currentCallUser.current = null;
+
+        };
+
         socket.on("user-online", handleOnline);
 
         socket.on("user-offline", handleOffline);
@@ -691,6 +715,8 @@ export default function Home() {
         socket.on("call-cancelled", handleCallCancelled);
 
         socket.on("call-timeout", handleCallTimeout);
+
+        socket.on("user-busy", handleUserBusy);
 
         async function loadUser() {
 
@@ -741,6 +767,8 @@ export default function Home() {
             socket.off("call-cancelled", handleCallCancelled);
 
             socket.off("call-timeout", handleCallTimeout);
+
+            socket.off("user-busy", handleUserBusy);
         };
 
     }, []);

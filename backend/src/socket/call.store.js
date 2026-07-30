@@ -1,8 +1,12 @@
 const activeCalls = new Map();
+const busyUsers = new Set();
 
 function createCall(callerId, receiverId) {
 
     activeCalls.set(receiverId, callerId);
+
+    busyUsers.add(callerId);
+    busyUsers.add(receiverId);
 
 }
 
@@ -26,12 +30,27 @@ function getReceiver(callerId) {
 
     return null;
 
-    
 }
 
 function removeCall(receiverId) {
 
+    const callerId = activeCalls.get(receiverId);
+
+    if (callerId) {
+
+        busyUsers.delete(callerId);
+
+    }
+
+    busyUsers.delete(receiverId);
+
     activeCalls.delete(receiverId);
+
+}
+
+function isBusy(userId) {
+
+    return busyUsers.has(userId);
 
 }
 
@@ -40,6 +59,7 @@ module.exports = {
     createCall,
     getCaller,
     getReceiver,
-    removeCall
+    removeCall,
+    isBusy
 
 };
