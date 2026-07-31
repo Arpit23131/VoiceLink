@@ -4,11 +4,11 @@
   "description": "VoiceLink Backend",
   "main": "src/server.js",
   "scripts": {
-  "dev": "nodemon src/server.js",
-  "start": "node src/server.js",
-  "build": "prisma generate",
-  "migrate:deploy": "prisma migrate deploy"
-},
+    "dev": "nodemon src/server.js",
+    "build": "prisma generate",
+    "migrate:deploy": "prisma migrate deploy",
+    "start": "prisma migrate deploy && node src/server.js"
+  },
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "@types/node": "^26.1.0",
