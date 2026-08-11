@@ -74,7 +74,7 @@ export default function Signup() {
                     />
 
                     <Input
-                        placeholder="Username"
+                        placeholder="Username (Lowercase Letters Only)"
                         value={username}
                         onChange={(e)=>setUsername(e.target.value)}
                     />
